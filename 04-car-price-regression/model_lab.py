@@ -1,5 +1,5 @@
 """
-Car Price 回歸實驗共用模組：資料前處理、五種 sklearn.linear_model 模型、誤差指標
+Car Price 回歸實驗共用模組：資料前處理、五種 sklearn.linear_model 模型 + 三種 SVR、誤差指標
 
 資料集：Kaggle「Car Price Prediction」(CarPrice_Assignment.csv)，205 筆、24 個特徵，預測 price。
 預測集固定為 train_test_split(test_size=41, random_state=0) 的 41 筆（20%）；
@@ -21,6 +21,7 @@ from sklearn.model_selection import (KFold, ParameterGrid, cross_val_score,
                                      train_test_split)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVR
 
 RANDOM_STATE = 0
 TEST_SIZE = 41
@@ -42,6 +43,9 @@ CYLINDERS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
              "eight": 8, "twelve": 12}
 
 ALPHAS = np.logspace(-3, 4, 15).round(4).tolist()
+# SVR 的 y 也標準化，epsilon 以「price 的標準差」為單位
+SVR_C = [0.1, 1, 10, 100]
+SVR_EPS = [0.01, 0.05, 0.1, 0.2]
 
 MODELS = [
     {
@@ -84,6 +88,30 @@ MODELS = [
         "desc": "以隨機梯度下降逐步更新係數，需要標準化資料才能穩定收斂。",
         "grid": {"penalty": ["l2", "l1", "elasticnet"],
                  "alpha": [1e-5, 1e-4, 1e-3, 1e-2, 1e-1]},
+    },
+    {
+        "key": "svr_linear",
+        "name": "線性 SVR",
+        "en": "Linear SVM Regression",
+        "module": "sklearn.svm.SVR(kernel='linear')",
+        "desc": "讓樣本盡量落在寬度 ε 的間隔內，間隔內的樣本不影響模型（ε-insensitive）；C 控制超出間隔的懲罰。",
+        "grid": {"C": SVR_C, "epsilon": SVR_EPS},
+    },
+    {
+        "key": "svr_poly",
+        "name": "多項式核 SVR",
+        "en": "SVR (Polynomial Kernel)",
+        "module": "sklearn.svm.SVR(kernel='poly')",
+        "desc": "多項式核 K(a,b)=(γaᵀb+r)^d，不必真的展開多項式特徵就能擬合非線性關係。",
+        "grid": {"degree": [2, 3], "coef0": [0, 1], "C": SVR_C, "epsilon": SVR_EPS},
+    },
+    {
+        "key": "svr_rbf",
+        "name": "RBF 核 SVR",
+        "en": "SVR (Gaussian RBF Kernel)",
+        "module": "sklearn.svm.SVR(kernel='rbf')",
+        "desc": "高斯 RBF 核 K(a,b)=exp(−γ‖a−b‖²)，以樣本間的相似度當特徵；γ 越大曲線越彎、越容易過擬合。",
+        "grid": {"gamma": [0.001, 0.005, 0.01, 0.05, 0.1], "C": SVR_C, "epsilon": SVR_EPS},
     },
 ]
 
@@ -147,6 +175,9 @@ def _regressor(key, p):
         return ElasticNet(max_iter=100_000, **p)
     if key == "sgd":
         return SGDRegressor(max_iter=1000, tol=1e-6, random_state=RANDOM_STATE, **p)
+    if key.startswith("svr_"):
+        # 限制迭代次數，避免 C 大時 libsvm 遲遲不收斂
+        return SVR(kernel=key[4:], max_iter=1_000_000, **p)
     raise ValueError(f"未知模型 {key}")
 
 
@@ -161,8 +192,8 @@ def build(data, key, p, features=FEATURES):
         verbose_feature_names_out=False)
     pipe = Pipeline([("prep", prep), ("scale", StandardScaler()),
                      ("reg", _regressor(key, p))])
-    if key == "sgd":
-        # SGD 以梯度下降求解，目標值 price（約萬元級）也需標準化才會穩定收斂
+    if key == "sgd" or key.startswith("svr_"):
+        # SGD 以梯度下降求解、SVR 的 C / ε 與尺度有關，目標值 price（約萬元級）也需標準化
         return TransformedTargetRegressor(regressor=pipe, transformer=StandardScaler())
     return pipe
 
@@ -206,13 +237,16 @@ def grid_search(data, X, y, key, grid):
 
 
 def coefficients(est):
-    """標準化係數（One-Hot 展開後的欄位）：欄位增加 1 個標準差時 price 的變化量"""
+    """標準化係數（One-Hot 展開後的欄位）：欄位增加 1 個標準差時 price 的變化量；非線性核沒有係數，回傳 None"""
     if isinstance(est, TransformedTargetRegressor):
         pipe, scale = est.regressor_, float(est.transformer_.scale_[0])
     else:
         pipe, scale = est, 1.0
+    reg = pipe.named_steps["reg"]
+    if not hasattr(reg, "coef_"):
+        return None
     names = pipe.named_steps["prep"].get_feature_names_out().tolist()
-    coef = (pipe.named_steps["reg"].coef_ * scale).tolist()
+    coef = (np.ravel(reg.coef_) * scale).tolist()
     return [{"name": nm, "value": round(v, 4)} for nm, v in zip(names, coef)]
 
 

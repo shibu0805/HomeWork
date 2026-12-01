@@ -1,5 +1,5 @@
 """
-Car Price — 五種 sklearn.linear_model 回歸模型 × 不同訓練筆數比較
+Car Price — 五種 sklearn.linear_model 回歸模型 + 三種 SVR × 不同訓練筆數比較
 
 預測集固定 41 筆（random_state=0）；訓練集分別取 40 / 80 / 120 / 164 筆，
 每種筆數都只用自己的訓練資料以 5-fold CV 網格搜尋最佳參數，再預測同樣的 41 筆並計算誤差。

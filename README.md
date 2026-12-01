@@ -67,13 +67,13 @@ flowchart TD
 
 ---
 
-### 4️⃣ 作業四：Car Price 多元線性回歸 — 24 個特徵 × 五種線性回歸 (`04-car-price-regression/regression.html`)
+### 4️⃣ 作業四：Car Price 多元線性回歸 — 24 個特徵 × 五種線性回歸 + 三種 SVR (`04-car-price-regression/regression.html`)
 - 🌐 **線上預覽**：[https://shibu0805.github.io/HomeWork/04-car-price-regression/regression.html](https://shibu0805.github.io/HomeWork/04-car-price-regression/regression.html)
 - 📖 詳細說明：[04-car-price-regression/README.md](04-car-price-regression/README.md)
-- **簡介**：讓電腦看 205 台車的 24 項規格（馬力、引擎大小、廠牌…）和售價，學會估車價；再比較 5 種線性回歸哪個最準、需要多少資料才估得準。
+- **簡介**：讓電腦看 205 台車的 24 項規格（馬力、引擎大小、廠牌…）和售價，學會估車價；再比較 5 種線性回歸與 3 種 SVR 哪個最準、需要多少資料才估得準。
 - **資料集**：[Kaggle — Car Price Prediction](https://www.kaggle.com/datasets/hellbuoy/car-price-prediction)，205 筆，**24 個特徵**（15 個數值 + 9 個類別），預測車價 `price`。
 - **前處理**：`CarName` 取出廠牌並修正拼錯的名稱、`cylindernumber` 轉數字，類別特徵 One-Hot 編碼後全部標準化。
-- **實驗設計**：固定 41 筆（20%）作為預測集（`random_state=0`），分別用 **40 / 80 / 120 / 164 筆**訓練五種模型（LinearRegression、Ridge、Lasso、ElasticNet、SGDRegressor），每種筆數都以訓練集 5-fold CV 網格搜尋最佳參數。
+- **實驗設計**：固定 41 筆（20%）作為預測集（`random_state=0`），分別用 **40 / 80 / 120 / 164 筆**訓練八種模型（LinearRegression、Ridge、Lasso、ElasticNet、SGDRegressor，以及 `sklearn.svm.SVR` 的 linear / poly / rbf 三種核函數），每種筆數都以訓練集 5-fold CV 網格搜尋最佳參數。
 - **特色**：
   - 🚗 **特徵總覽**：24 個特徵的型態、類別數與和 price 的相關係數。
   - 📈 **Forward Selection 1 ~ 24 個特徵**：類別特徵的 One-Hot 欄位整組加入，畫出 RMSE / R² by Number of Features。
@@ -81,9 +81,21 @@ flowchart TD
   - ⚙️ **GitHub Actions 自動執行**：每次 push 由 `.github/workflows/pages.yml` 重新跑 `analyze.py` 並部署到 GitHub Pages。
 - **檔案**：
   - `analyze.py`：執行所有實驗並輸出 `results.json` / `results.js`（`python analyze.py`）
-  - `model_lab.py`：資料前處理、五種模型與誤差計算
+  - `model_lab.py`：資料前處理、八種模型與誤差計算
   - `regression.html`：結果視覺化網頁
+  - `make_report.py`：以範本產生期末報告投影片 `作業四_車價迴歸分析報告.pptx`
   - `data/CarPrice_Assignment.csv`：資料集
+
+---
+
+### 5️⃣ 作業五：期末專題論文 — Overleaf / LaTeX 5 頁 IEEE 格式 (`05- Paper Generator/`)
+- 📖 詳細說明：[05- Paper Generator/README.md](05-%20Paper%20Generator/README.md)
+- **簡介**：將期末專題 **AirGuard AI（AI 空氣品質出門顧問）** 寫成 IEEE 會議雙欄格式論文，以 Overleaf 編譯為 5 頁 PDF。
+- **內容**：依課堂 A2Z 大綱撰寫 Abstract、Introduction、Related Work、Proposed Scheme（系統架構、形式化判定模型、Pseudocode、流程圖）、Evaluation、Conclusion。
+- **檔案**：
+  - `en/main.tex`：英文版（pdfLaTeX）
+  - `zh/main.tex`：中文版（XeLaTeX）
+  - `*/figures/`：系統架構圖與處理流程圖
 
 ---
 
@@ -95,6 +107,7 @@ HomeWork/
 ├── 02-weather-dashboard/   # 作業二：天氣儀表板 (weather.html / weather.css / weather.js / config.js / taiwan-map.js)
 ├── 03-ml-regression/       # 作業三：回歸分析 (regression.html / analyze.py / model_lab.py / Notebook)
 ├── 04-car-price-regression/ # 作業四：Car Price 多元線性回歸 (regression.html / analyze.py / model_lab.py)
+├── 05- Paper Generator/    # 作業五：期末專題論文 (en/main.tex / zh/main.tex / figures)
 └── .github/workflows/      # GitHub Actions：自動執行分析並部署 GitHub Pages
 ```
 

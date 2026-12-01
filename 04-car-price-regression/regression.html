@@ -19,7 +19,7 @@
       --good: #059669;
       --bad: #dc2626;
       --shadow: 0 1px 2px rgba(20, 24, 40, .05), 0 4px 16px rgba(20, 24, 40, .06);
-      --c1: #4f46e5; --c2: #0891b2; --c3: #059669; --c4: #d97706; --c5: #db2777;
+      --c1: #4f46e5; --c2: #0891b2; --c3: #059669; --c4: #d97706; --c5: #db2777; --c6: #7c3aed; --c7: #65a30d; --c8: #475569;
       --n1: #fca5a5; --n2: #fbbf24; --n3: #60a5fa; --n4: #1d4ed8;
     }
     @media (prefers-color-scheme: dark) {
@@ -27,7 +27,7 @@
         --bg: #0e1018; --surface: #171a26; --surface-2: #1f2333; --border: #2a2f44;
         --text: #e8eaf3; --muted: #9298b0; --accent: #818cf8; --good: #34d399; --bad: #f87171;
         --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
-        --c1: #818cf8; --c2: #22d3ee; --c3: #34d399; --c4: #fbbf24; --c5: #f472b6;
+        --c1: #818cf8; --c2: #22d3ee; --c3: #34d399; --c4: #fbbf24; --c5: #f472b6; --c6: #a78bfa; --c7: #a3e635; --c8: #94a3b8;
         --n1: #fca5a5; --n2: #fcd34d; --n3: #93c5fd; --n4: #60a5fa;
       }
     }
@@ -35,7 +35,7 @@
       --bg: #0e1018; --surface: #171a26; --surface-2: #1f2333; --border: #2a2f44;
       --text: #e8eaf3; --muted: #9298b0; --accent: #818cf8; --good: #34d399; --bad: #f87171;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
-      --c1: #818cf8; --c2: #22d3ee; --c3: #34d399; --c4: #fbbf24; --c5: #f472b6;
+      --c1: #818cf8; --c2: #22d3ee; --c3: #34d399; --c4: #fbbf24; --c5: #f472b6; --c6: #a78bfa; --c7: #a3e635; --c8: #94a3b8;
       --n1: #fca5a5; --n2: #fcd34d; --n3: #93c5fd; --n4: #60a5fa;
     }
 
@@ -73,7 +73,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; min-width: 0; }
 
     /* 排名卡片 */
-    .ranks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .ranks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .rank-card { border-top: 4px solid var(--mc); cursor: pointer; transition: transform .15s; }
     .rank-card:hover { transform: translateY(-2px); }
     .rank-card.active { outline: 2px solid var(--mc); }
@@ -160,8 +160,8 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>Car Price — 24 個特徵 × 五種線性回歸</h1>
-      <p class="sub">Kaggle Car Price Prediction 資料集：分別用 40 / 80 / 120 / 164 筆資料訓練 sklearn.linear_model 五種模型，預測同樣的 41 筆車價，比較最終模型的預測誤差</p>
+      <h1>Car Price — 24 個特徵 × 五種線性回歸 + 三種 SVR</h1>
+      <p class="sub">Kaggle Car Price Prediction 資料集：分別用 40 / 80 / 120 / 164 筆資料訓練 sklearn.linear_model 五種模型與 sklearn.svm.SVR 三種核函數，預測同樣的 41 筆車價，比較最終模型的預測誤差</p>
       <div class="chips" id="chips"></div>
     </div>
     <button class="btn" id="themeBtn" type="button">🌓 切換主題</button>
@@ -170,7 +170,7 @@
   <div class="intro">
     <div class="steps">
       <div class="step"><span class="no">1</span><h3>準備資料</h3><p>把文字欄位（廠牌、車身型式…）轉成數字，所有規格統一尺度，電腦才能計算。</p></div>
-      <div class="step"><span class="no">2</span><h3>讓模型學習</h3><p>先藏起 41 台車當「考題」，其餘的車分別只給 40 / 80 / 120 / 164 台讓 5 種模型學。</p></div>
+      <div class="step"><span class="no">2</span><h3>讓模型學習</h3><p>先藏起 41 台車當「考題」，其餘的車分別只給 40 / 80 / 120 / 164 台讓 8 種模型學。</p></div>
       <div class="step"><span class="no">3</span><h3>考試、比較</h3><p>請模型估那 41 台沒看過的車，看誰估得最接近真實售價。</p></div>
     </div>
     <div class="findings" id="findings"></div>
@@ -217,7 +217,7 @@
       <div class="card"><p class="chart-title">R-squared by Training Size</p><div class="chart-box"><canvas id="lcR2"></canvas></div></div>
     </div>
     <div class="card table-wrap" style="margin-top:16px"><table id="lcTable"></table></div>
-    <div class="howto">左圖線條往下、右圖線條往上，代表資料越多估得越準。注意最左邊（只有 40 筆）時，標準線性回歸明顯比其他四種差。</div>
+    <div class="howto">左圖線條往下、右圖線條往上，代表資料越多估得越準。注意最左邊（只有 40 筆）時，標準線性回歸明顯比其他模型差。</div>
   </section>
 
   <section id="detail">
@@ -254,7 +254,7 @@
 
       <div class="grid-2">
         <div class="card"><p class="chart-title">Actual vs Predicted Price</p><div class="chart-box tall"><canvas id="scatterChart"></canvas></div></div>
-        <div class="card"><p class="chart-title" id="coefTitle"></p><div class="chart-box tall"><canvas id="coefChart"></canvas></div></div>
+        <div class="card"><p class="chart-title" id="coefTitle"></p><div class="chart-box tall"><canvas id="coefChart"></canvas></div><p class="sub" id="coefNote" hidden>多項式核與 RBF 核是在核函數映射後的空間裡擬合，沒有對應原始特徵的係數可以畫。</p></div>
       </div>
       <div class="howto">左圖每個點是一台車，越靠近紅色虛線代表估得越準。右圖是模型認為最影響車價的因素：綠色往右代表會讓車變貴，紅色往左代表會讓車變便宜。</div>
     </div>
@@ -262,15 +262,15 @@
 
   <section>
     <div class="section-head">
-      <h2>📊 五模型比較</h2>
+      <h2>📊 八模型比較</h2>
       <p id="compareDesc"></p>
     </div>
     <div class="card table-wrap"><table id="metricsTable"></table></div>
     <div class="grid-2" style="margin-top:16px">
       <div class="card"><p class="chart-title">預測集 RMSE / MAE</p><div class="chart-box"><canvas id="errChart"></canvas></div></div>
       <div class="card"><p class="chart-title">Train vs Test RMSE（Overfit 檢查）</p><div class="chart-box"><canvas id="fitChart"></canvas></div></div>
-      <div class="card"><p class="chart-title">RMSE by Number of Features（五模型）</p><div class="chart-box"><canvas id="kRmseChart"></canvas></div></div>
-      <div class="card"><p class="chart-title">R-squared by Number of Features（五模型）</p><div class="chart-box"><canvas id="kR2Chart"></canvas></div></div>
+      <div class="card"><p class="chart-title">RMSE by Number of Features（八模型）</p><div class="chart-box"><canvas id="kRmseChart"></canvas></div></div>
+      <div class="card"><p class="chart-title">R-squared by Number of Features（八模型）</p><div class="chart-box"><canvas id="kR2Chart"></canvas></div></div>
     </div>
   </section>
 
@@ -309,7 +309,7 @@
   let n = FINAL;
   let current = null;
 
-  const COLOR_VARS = ['--c1', '--c2', '--c3', '--c4', '--c5'];
+  const COLOR_VARS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'];
   const SIZE_VARS = ['--n1', '--n2', '--n3', '--n4'];
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const colorOf = key => css(COLOR_VARS[models.findIndex(m => m.key === key)]);
@@ -374,7 +374,7 @@
     document.querySelectorAll('#sizeSeg button').forEach(b => b.onclick = () => { n = +b.dataset.n; renderAll(); });
     document.getElementById('sizeHint').textContent = `訓練 ${n} 筆 → 預測 ${ds.n_test} 筆`;
     document.getElementById('rankDesc').textContent =
-      `訓練 ${n} 筆時，五個模型依 ${ds.n_test} 筆預測的 RMSE 由低到高排序；最佳參數由訓練集 5-fold CV 網格搜尋決定。點卡片看詳細結果。`;
+      `訓練 ${n} 筆時，八個模型依 ${ds.n_test} 筆預測的 RMSE 由低到高排序；最佳參數由訓練集 5-fold CV 網格搜尋決定。點卡片看詳細結果。`;
     document.getElementById('compareDesc').textContent =
       `訓練 ${n} 筆時的各項誤差，綠色為該欄最佳值；Train RMSE 遠低於 Test RMSE 代表可能 overfit。`;
   }
@@ -567,7 +567,15 @@
       { label: 'y = x', type: 'line', data: [{ x: lo, y: lo }, { x: hi, y: hi }], borderColor: css('--bad'), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
     ] }, options: sOpts });
 
-    // 係數：One-Hot 展開後欄位很多，只畫絕對值最大的 20 個
+    // 係數：One-Hot 展開後欄位很多，只畫絕對值最大的 20 個；非線性核 SVR 沒有 coef_
+    const noCoef = !r.coef;
+    document.getElementById('coefNote').hidden = !noCoef;
+    document.getElementById('coefChart').parentElement.hidden = noCoef;
+    if (noCoef) {
+      document.getElementById('coefTitle').textContent = '標準化係數';
+      charts.coefChart?.destroy(); delete charts.coefChart;
+      return;
+    }
     const TOP = 20;
     const zero = r.coef.filter(c => Math.abs(c.value) < 1e-9).length;
     const top = [...r.coef].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, TOP);
@@ -598,7 +606,7 @@
     link.click();
   };
 
-  // ---------------------------------------------------------------- 五模型比較
+  // ---------------------------------------------------------------- 八模型比較
   function renderCompare() {
     const cols = [
       ['MSE', r => r.test.mse, 'min', v => money(v)],
